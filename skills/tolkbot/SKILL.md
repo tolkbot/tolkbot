@@ -73,6 +73,16 @@ npx tolkbot set common.save --locale nb --value "Lagre" --learn "Lagre, not Spar
 
 It checks the value's placeholders against the source, writes it into the file, and records it as written by a person, so TolkBot keeps it until the source text changes. `--learn` saves a note that later translations follow. The key is named as the dashboard names it, namespace first on a project with a file per namespace.
 
+### Tone and rules for every language
+
+When the user gives a rule for the whole product, record it once, not once per language:
+
+```shell
+npx tolkbot learnings add --all-locales --note "Never imply residency status or legal advice"
+```
+
+Every translation into every language reads it, languages added later included. `npx tolkbot project show` prints the tone each translation is told (`tone`: a `preset` and its `instructions`, the organization's while `inherited` is `true`). To change it, ask the user first, then run `npx tolkbot project update --tone formal --tone-instructions "<at most 150 characters>"`; `--org-tone` goes back to the organization's.
+
 ## Setup
 
 The CLI runs with `npx tolkbot` and needs Node.js 22.22.0 or later. Nothing else to install.
