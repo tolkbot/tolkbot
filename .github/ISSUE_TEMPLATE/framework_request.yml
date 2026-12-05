@@ -1,0 +1,33 @@
+name: Framework or file format request
+description: Ask TolkBot to support an i18n framework or a locale file format it doesn't read yet.
+labels: [enhancement]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              TolkBot reads the frameworks at https://docs.tolkbot.ai/docs/supported-frameworks and the file formats at https://docs.tolkbot.ai/docs/supported-formats. Check there first.
+    - type: input
+      id: framework
+      attributes:
+          label: Framework or library
+          placeholder: react-intl, Lingui, Flutter intl, ...
+      validations:
+          required: true
+    - type: input
+      id: format
+      attributes:
+          label: File format
+          placeholder: YAML, Fluent (.ftl), .po, .arb, .xcstrings, ...
+      validations:
+          required: true
+    - type: textarea
+      id: example
+      attributes:
+          label: An example file
+          description: A few lines of a locale file as your project writes it, with placeholders and plurals if it has them.
+          render: text
+    - type: textarea
+      id: layout
+      attributes:
+          label: Where the files are
+          description: The paths of two locale files, such as `src/locales/en.yml` and `src/locales/de.yml`, so we can see how a language is named.

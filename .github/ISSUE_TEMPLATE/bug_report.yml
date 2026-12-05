@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in TolkBot, the CLI or the agent skill doesn't work as it should.
+labels: [bug]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              Issues are public. Leave out tokens, private repository contents and customer data. If the details can't be shared, write to support@tolkbot.ai instead. A security problem always goes to support@tolkbot.ai.
+    - type: dropdown
+      id: where
+      attributes:
+          label: Where did it happen?
+          options:
+              - A pull request TolkBot opened
+              - The dashboard
+              - The CLI (npx tolkbot)
+              - The agent skill
+              - The GitHub Action (tolkbot/action)
+              - Somewhere else
+      validations:
+          required: true
+    - type: input
+      id: version
+      attributes:
+          label: CLI version
+          description: For the CLI, the skill or the action, what `npx tolkbot --version` prints. Leave it empty for the dashboard or a pull request.
+    - type: dropdown
+      id: framework
+      attributes:
+          label: Framework
+          options:
+              - next-intl
+              - i18next / react-i18next
+              - vue-i18n
+              - Expo
+              - Another, named below
+              - Not relevant
+      validations:
+          required: true
+    - type: input
+      id: reference
+      attributes:
+          label: Pull request link or job id
+          description: The pull request TolkBot opened, or the job id from the project's Activity page. A private repository's link is fine; only TolkBot can open it.
+    - type: textarea
+      id: what-happened
+      attributes:
+          label: What happened
+          description: What you did, what you expected, and what TolkBot did instead. Paste the command and its output for the CLI.
+      validations:
+          required: true

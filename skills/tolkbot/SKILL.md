@@ -1,0 +1,144 @@
+---
+name: tolkbot
+description: Translate and check an app's locale files with TolkBot, through the pull requests it opens on GitHub or its CLI (`npx tolkbot`). Use when adding, changing or removing user-facing strings in a project that keeps them in next-intl, i18next, react-i18next, vue-i18n or Expo locale files, especially one with a `tolkbot.json`; when asked to translate those strings or add a language; or when asked to check the translation files. Never write the other languages' files by hand.
+---
+
+# TolkBot
+
+TolkBot translates an app's locale files. The project keeps its glossary, its learnings (corrections people made) and a translation memory on TolkBot, which applies them whichever way it translates: in a pull request it opens on GitHub after a push, or through the CLI. You add strings in the base language; TolkBot writes every other language.
+
+A project that uses TolkBot has a `tolkbot.json` in the app's directory: the repository root, or the app's own directory in a monorepo. Run every command below in that directory or one under it.
+
+## Rules
+
+- **Add and change strings in the base locale file only.** Never write, copy or machine-translate into the other locale files yourself. A value you write has none of the glossary, the learnings or the memory, and TolkBot has no record of it.
+- **Never edit a plural's branches in a target language by hand.** Each language has its own plural forms (Polish needs `one`, `few`, `many` and `other`; Japanese only `other`), and `translate` writes the ones the language needs. That goes for ICU plurals (`{count, plural, ...}`) and for i18next suffix keys (`items_one`, `items_few`, ...).
+- **Keep every placeholder exactly as the base string has it.** `{{name}}` and `{name}` are different placeholders.
+- **Leave alone every key a person holds.** `npx tolkbot status --keys` lists them under `heldByPerson`. `translate` skips them on its own.
+- **Do not fall back to translating by hand when a command fails.** Report the error and its hint to the user instead.
+
+## After adding or changing strings
+
+First find out how the project gets its translations. In the directory that holds `tolkbot.json`:
+
+```shell
+# What each language needs, and whether TolkBot opens pull requests on its own
+npx tolkbot status
+```
+
+`project.autoCreatePR` in its JSON says which way:
+
+- **`true`: TolkBot translates on GitHub.** Check the files, then commit the base locale file with the rest of the change and push. Once the change reaches the repository's default branch, TolkBot opens or updates a pull request for each language. Don't run `translate` unless the user wants the translations in this change; then follow the `false` case.
+
+    ```shell
+    npx tolkbot validate
+    ```
+
+    The new keys show up as missing from the other languages. That is a warning, and expected here. `languages[].pullRequest` in `status` links each language's open translation pull request, if there is one.
+
+- **`false`: translate here,** and commit the locale files with the rest of the change:
+
+    ```shell
+    # Translate what is missing or changed, and write it into the locale files
+    npx tolkbot translate --all
+
+    # Check the files: placeholders, plurals, missing keys, broken files
+    npx tolkbot validate
+    ```
+
+If `status` fails because nobody is logged in, ask the user which way the project works rather than guessing. `validate` needs no login either way.
+
+To translate one language only, use `npx tolkbot translate --dst de`. `--dst` and `--all` can't be combined. `npx tolkbot translate --all --dry-run` prints what a run would translate, and starts nothing.
+
+`translate` waits for each language and writes it into its file before starting the next, so it can take a minute. It spends the project's credits, as the pull requests TolkBot opens do.
+
+### A language the project doesn't have yet
+
+`translate --dst` works only for the project's target languages. `npx tolkbot languages list` shows them. To add one:
+
+```shell
+npx tolkbot languages add de
+npx tolkbot translate --dst de
+```
+
+Only an organization admin can add a language. For anyone else `languages add` exits `3` with `admin_required`; tell the user.
+
+### Correcting a translation
+
+When the user says a translation is wrong, write their value with `tolkbot set` instead of editing the file:
+
+```shell
+npx tolkbot set common.save --locale nb --value "Lagre" --learn "Lagre, not Spare: it stores a file"
+```
+
+It checks the value's placeholders against the source, writes it into the file, and records it as written by a person, so TolkBot keeps it until the source text changes. `--learn` saves a note that later translations follow. The key is named as the dashboard names it, namespace first on a project with a file per namespace.
+
+## Setup
+
+The CLI runs with `npx tolkbot` and needs Node.js 22.22.0 or later. Nothing else to install.
+
+**No `tolkbot.json`:** the directory isn't linked to a TolkBot project. Ask the user before running `npx tolkbot init`: it links the directory to a TolkBot project, or creates one, and writes `tolkbot.json`. The repository must be on GitHub with the TolkBot GitHub App installed. `npx tolkbot init --agents-file` also adds these instructions to `AGENTS.md`.
+
+**Login:** `validate` and `--help` need no login and no network. Every other command needs a token.
+
+- On the user's machine, `npx tolkbot auth login` signs in once, in a browser, and stores the token. Without a terminal it prints the URL and a verification code as plain lines. Pass both to the user and wait for them to finish signing in.
+- In CI or a sandbox, set `TOLKBOT_TOKEN` to the contents of `~/.tolkbot/token` from a machine where the user logged in. The token lasts 30 days and acts as the user, so keep it in a secret store.
+- `npx tolkbot auth whoami` shows who is logged in and when the token expires.
+
+## Reading the output
+
+Without a terminal, nothing prompts and every command prints JSON on stdout. Warnings go to stderr. Read the JSON instead of parsing text.
+
+`translate --all` prints each language's outcome:
+
+```json
+{
+    "srcLocale": "en",
+    "languages": [
+        {
+            "dstLocale": "nb",
+            "status": "succeeded",
+            "keys": 11,
+            "failed": 0,
+            "written": { "files": 1, "keys": 11 },
+            "notApplied": [],
+            "error": null
+        }
+    ]
+}
+```
+
+A language is done when its `status` is `succeeded` or `up-to-date`. Any other status (`failed`, `cancelled`, `timed-out`, `not-started`) means its file is not complete; `error` says why. `failed` counts keys that did not translate, and `notApplied` lists results the file had moved on from, with the reason. `translate` exits `0` only when every language is done.
+
+`validate` prints `valid`, `counts` and `issues`. Each issue has `level` (`error`, `warning`, `info`), `rule`, `message`, `file`, `locale` and `key`. It exits `1` on an error. A language that is still missing keys is a warning, not an error; `--strict` makes warnings fail too.
+
+A failure goes to stderr in one shape:
+
+```json
+{
+    "error": {
+        "code": "not_authenticated",
+        "message": "Not logged in.",
+        "hint": "Run 'tolkbot auth login', or set $TOLKBOT_TOKEN for CI."
+    }
+}
+```
+
+Branch on `code`; codes are added, never renamed. `hint` says what to do next, or is `null`. The exit code says which kind of failure it was:
+
+| Exit | Meaning                                                  | What to do                                                                       |
+| ---- | -------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `0`  | Success                                                  |                                                                                  |
+| `1`  | The command ran and the result is a failure              | Read `code` and `hint`. `validate` and `translate` also print a report on stdout |
+| `2`  | Usage: a wrong flag, or a choice with no safe default    | Fix the command, or ask the user to choose                                       |
+| `3`  | Not logged in, the token expired, or not allowed         | Ask the user to log in (`npx tolkbot auth login`), or for access                 |
+| `4`  | Billing: no subscription, out of credits, payment failed | Tell the user. Don't retry                                                       |
+| `5`  | Could not reach TolkBot                                  | Retry once, then tell the user                                                   |
+
+## More
+
+- Every command, flag and JSON shape: https://docs.tolkbot.ai/docs/cli-commands
+- The agent guide, with every error code: https://docs.tolkbot.ai/docs/for-agents
+- Every docs page as one Markdown file: https://docs.tolkbot.ai/llms-full.txt
+- `npx tolkbot <command> --help`
+- A bug in TolkBot or this skill: https://github.com/tolkbot/tolkbot/issues. An error with the code `internal` is one; its hint says so.

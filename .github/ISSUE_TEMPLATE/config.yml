@@ -1,0 +1,13 @@
+# Blank issues off: every issue starts from a template. Questions go to the
+# docs and the contact page, since this repository has no Discussions.
+blank_issues_enabled: false
+contact_links:
+    - name: A question about setup or how TolkBot works
+      url: https://docs.tolkbot.ai
+      about: The docs cover frameworks, formats, the GitHub App and the CLI.
+    - name: Anything else, or a question the docs don't answer
+      url: https://tolkbot.ai/contact
+      about: A person at TolkBot answers within a working day.
+    - name: A security problem, billing or your account
+      url: mailto:support@tolkbot.ai
+      about: Write to support@tolkbot.ai. Don't report a security problem in a public issue.
