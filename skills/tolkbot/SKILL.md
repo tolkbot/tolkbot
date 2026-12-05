@@ -77,7 +77,7 @@ It checks the value's placeholders against the source, writes it into the file, 
 
 The CLI runs with `npx tolkbot` and needs Node.js 22.22.0 or later. Nothing else to install.
 
-**No `tolkbot.json`:** the directory isn't linked to a TolkBot project. Ask the user before running `npx tolkbot init`: it links the directory to a TolkBot project, or creates one, and writes `tolkbot.json`. The repository must be on GitHub with the TolkBot GitHub App installed. `npx tolkbot init --agents-file` also adds these instructions to `AGENTS.md`.
+**No `tolkbot.json`:** the directory isn't linked to a TolkBot project. Ask the user before running `npx tolkbot init`: it links the directory to a TolkBot project, or creates one, and writes `tolkbot.json`. The repository must be on GitHub with the TolkBot GitHub App installed. `npx tolkbot init --agents-file` also adds these instructions to `AGENTS.md`. If the user belongs to more than one TolkBot organization, `npx tolkbot org list` shows them; ask which one, then pass it as `npx tolkbot init --org <slug>`. `init`'s JSON names the organization it linked in under `organization`.
 
 **Login:** `validate` and `--help` need no login and no network. Every other command needs a token.
 
