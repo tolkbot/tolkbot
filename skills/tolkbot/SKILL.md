@@ -1,6 +1,6 @@
 ---
 name: tolkbot
-description: Translate and check an app's locale files with TolkBot, through the pull requests it opens on GitHub or its CLI (`npx tolkbot`). Use when adding, changing or removing user-facing strings in a project that keeps them in next-intl, i18next, react-i18next, vue-i18n or Expo locale files, especially one with a `tolkbot.json`; when asked to translate those strings or add a language; or when asked to check the translation files. Never write the other languages' files by hand.
+description: Translate and check an app's locale files with TolkBot, through the pull requests it opens on GitHub or its CLI (`npx tolkbot`). Use when adding, changing or removing user-facing strings in a project that keeps them in next-intl, i18next, react-i18next, vue-i18n or Expo locale files, especially one with a `tolkbot.json`; when asked to translate those strings, add or remove a language, or explain what a key means; or when asked to check the translation files. Never write the other languages' files by hand.
 ---
 
 # TolkBot
@@ -61,7 +61,35 @@ npx tolkbot languages add de
 npx tolkbot translate --dst de
 ```
 
-Only an organization admin can add a language. For anyone else `languages add` exits `3` with `admin_required`; tell the user.
+Only an organization admin can add or remove a language. For anyone else `languages add` and `languages remove` exit `3` with `admin_required`; tell the user.
+
+To fix a language added under the wrong code, such as `no` where the files say `nb`, remove it and add the right one. Removing deletes nothing: the files and any open pull request stay.
+
+```shell
+npx tolkbot languages remove no
+npx tolkbot languages add nb
+```
+
+### A key whose source text is ambiguous
+
+"Close", "Post" or "Free" can mean several things, and the translator guesses. When you add such a string, give its key a note in the repository, beside the base locale file, and commit it with the string:
+
+- For a JSON base file, a sidecar named after it: `messages/en.json` takes `messages/en.context.json`, with a note per key, nested like the locale file or with dotted keys:
+
+    ```json
+    { "dialog": { "close": "Verb: closes the dialog" } }
+    ```
+
+- For a TypeScript or JavaScript base file, a `// @context Verb: closes the dialog` comment on the line before the key.
+
+`translate` sends each key's note with it. Where the strings can't carry a note, or the note is about the product rather than the code, set it on TolkBot instead:
+
+```shell
+npx tolkbot context set dialog.close "Verb: closes the dialog"
+npx tolkbot context list
+```
+
+A key whose note is already in a sidecar or comment exits `1` with `context_in_file`; change the note in the file it names. After a run, `npx tolkbot context suggestions` lists notes TolkBot suggests for keys its translator found ambiguous; show them to the user before `npx tolkbot context accept <key>` or `npx tolkbot context dismiss <key>`.
 
 ### Correcting a translation
 
