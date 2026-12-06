@@ -63,6 +63,8 @@ npx tolkbot translate --dst de
 
 Only an organization admin can add or remove a language. For anyone else `languages add` and `languages remove` exit `3` with `admin_required`; tell the user.
 
+A language TolkBot translates is set up, so the dashboard tracks, syncs and checks it. When `npx tolkbot status` or `npx tolkbot languages list` reports one that isn't (`setup` other than `set-up`), its `setupHint` says what to run; setting one up also takes an organization admin.
+
 To fix a language added under the wrong code, such as `no` where the files say `nb`, remove it and add the right one. Removing deletes nothing: the files and any open pull request stay.
 
 ```shell
