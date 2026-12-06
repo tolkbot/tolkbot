@@ -50,7 +50,7 @@ If `status` fails because nobody is logged in, ask the user which way the projec
 
 To translate one language only, use `npx tolkbot translate --dst de`. `--dst` and `--all` can't be combined. `npx tolkbot translate --all --dry-run` prints what a run would translate, as counts per language, and starts nothing. Add `--keys` to list the keys by name, and only when you need them: a large project has thousands.
 
-`translate` waits for each language and writes it into its file before starting the next, so it can take a minute. It spends the project's credits, as the pull requests TolkBot opens do.
+`translate` runs three languages at once, waits for each and writes it into its file, so it can take a few minutes. `--concurrency <n>` changes how many run at once. A run spends the project's credits, as the pull requests TolkBot opens do.
 
 ### A language the project doesn't have yet
 
@@ -169,7 +169,7 @@ Without a terminal, nothing prompts and every command prints JSON on stdout. War
 }
 ```
 
-A language is done when its `status` is `succeeded` or `up-to-date`. Any other status (`failed`, `cancelled`, `timed-out`, `not-started`) means its file is not complete; `error` says why. `failed` counts keys that did not translate, and `notApplied` lists results the file had moved on from, with the reason. `translate` exits `0` only when every language is done.
+`languages` keeps the project's order, whichever language finished first. A language is done when its `status` is `succeeded` or `up-to-date`. Any other status (`failed`, `cancelled`, `timed-out`, `not-started`) means its file is not complete; `error` says why. `failed` counts keys that did not translate, and `notApplied` lists results the file had moved on from, with the reason. `translate` exits `0` only when every language is done.
 
 `validate` prints `valid`, `counts` and `issues`. Each issue has `level` (`error`, `warning`, `info`), `rule`, `message`, `file`, `locale` and `key`. It exits `1` on an error. A language that is still missing keys is a warning, not an error; `--strict` makes warnings fail too.
 
