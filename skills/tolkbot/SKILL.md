@@ -103,6 +103,15 @@ npx tolkbot set common.save --locale nb --value "Lagre" --learn "Lagre, not Spar
 
 It checks the value's placeholders against the source, writes it into the file, and records it as written by a person, so TolkBot keeps it until the source text changes. `--learn` saves a note that later translations follow. The key is named as the dashboard names it, namespace first on a project with a file per namespace.
 
+To apply several corrections in one command, pass a JSON array of `{ "key", "locale", "value" }` objects (`"learn"` and `"force"` are optional, and `--locale` sets a default locale for entries that omit it) via `--file` or `--stdin`:
+
+```shell
+npx tolkbot set --file edits.json
+npx tolkbot set --stdin --locale nb
+```
+
+Every edit is validated atomically before anything is written. If any entry fails, nothing changes, stdout lists every failure under `invalid`, and the command exits `1` with `invalid_rows`.
+
 ### Tone and rules for every language
 
 When the user gives a rule for the whole product, record it once, not once per language:
@@ -138,7 +147,7 @@ The CLI runs with `npx tolkbot` and needs Node.js 22.22.0 or later. Nothing else
 
 **No `tolkbot.json`:** the directory isn't linked to a TolkBot project. Ask the user before running `npx tolkbot init`: it links the directory to a TolkBot project, or creates one, and writes `tolkbot.json`. The repository must be on GitHub with the TolkBot GitHub App installed. `npx tolkbot init --agents-file` also adds these instructions to `AGENTS.md`; in a directory that already has `tolkbot.json` it adds only them, with no login. If the user belongs to more than one TolkBot organization, `npx tolkbot org list` shows them; ask which one, then pass it as `npx tolkbot init --org <slug>`. `init`'s JSON names the organization it linked in under `organization`.
 
-**A monorepo:** each app is its own project, with its own `tolkbot.json` in its directory. `npx tolkbot project list` shows the projects of the user's organizations with their repository and directory (`subpath`), and whether the TolkBot GitHub App reaches the repository (`github` is `connected`). Run in the checkout, its `repository` field says whether this repository is connected at all; when `connected` is `false`, tell the user to install the GitHub App before `init`. To link an app, ask the user first, then run `npx tolkbot init --dir apps/web`: it links the project whose directory holds `apps/web`, or creates one there. When that would link a project at the repository root instead, `npx tolkbot project create --dir apps/web` creates the app's own project, and `npx tolkbot init --dir apps/web --project <slug>` links it. `npx tolkbot project show --dir apps/web` shows the linked project's settings.
+**A monorepo:** each app is its own project, with its own `tolkbot.json` in its directory. `npx tolkbot project list` shows the projects of the user's organizations with their repository and directory (`subpath`), and whether the TolkBot GitHub App reaches the repository (`github` is `connected`). Run in the checkout, its `repository` field says whether this repository is connected at all; when `connected` is `false`, tell the user to install the GitHub App before `init`. To link an app, ask the user first, then run `npx tolkbot init --dir apps/web`: it links the project whose directory holds `apps/web`, or creates one named `<repo>-<directory>` (for example `commorant-native` for `apps/native`; pass `--name <name>` to override it). When that would link a project at the repository root instead, `npx tolkbot project create --dir apps/web` creates the app's own project, and `npx tolkbot init --dir apps/web --project <slug>` links it. `npx tolkbot project show --dir apps/web` shows the linked project's settings.
 
 **Login:** `validate` and `--help` need no login and no network. Every other command needs a token.
 
