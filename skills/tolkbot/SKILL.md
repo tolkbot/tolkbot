@@ -83,6 +83,25 @@ npx tolkbot learnings add --all-locales --note "Never imply residency status or 
 
 Every translation into every language reads it, languages added later included. `npx tolkbot project show` prints the tone each translation is told (`tone`: a `preset` and its `instructions`, the organization's while `inherited` is `true`). To change it, ask the user first, then run `npx tolkbot project update --tone formal --tone-instructions "<at most 150 characters>"`; `--org-tone` goes back to the organization's.
 
+### Glossary terms
+
+A glossary term tells every translation how to say a word, or to leave it as it is. The project has its own terms, and inherits the organization's, which every project of the organization uses: put a term several apps share there, with `--scope org`.
+
+```shell
+npx tolkbot glossary create --term "TolkBot" --locale en --do-not-translate --scope org
+npx tolkbot glossary list --scope org
+```
+
+To bring in a terminology list, or to copy one glossary into another, use CSV. Check the file with `--dry-run` first:
+
+```shell
+npx tolkbot glossary export --scope org --output glossary.csv
+npx tolkbot glossary import glossary.csv --scope org --dry-run
+npx tolkbot glossary import glossary.csv --scope org
+```
+
+A row that disagrees with a stored term is skipped and listed under `conflicts`; ask the user before running it again with `--replace`. When a row is invalid, nothing is imported and the command exits `1` with `invalid_rows`, listing each one under `invalid`.
+
 ## Setup
 
 The CLI runs with `npx tolkbot` and needs Node.js 22.22.0 or later. Nothing else to install.
