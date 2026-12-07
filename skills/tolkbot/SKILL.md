@@ -126,6 +126,8 @@ Every translation into every language reads it, languages added later included. 
 
 A glossary term tells every translation how to say a word, or to leave it as it is. The project has its own terms, and inherits the organization's, which every project of the organization uses: put a term several apps share there, with `--scope org`.
 
+A term needs no translation for every language. A product term with its meaning (`npx tolkbot glossary create --term tracker --locale en --context "<what it means in this app>"`) gets one word per language the first time TolkBot translates it, and every string uses that word. `glossary show` marks such a word `chosenBy: "tolkbot"`; ask the user before you change it.
+
 ```shell
 npx tolkbot glossary create --term "TolkBot" --locale en --do-not-translate --scope org
 npx tolkbot glossary list --scope org
