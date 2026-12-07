@@ -120,7 +120,7 @@ When the user gives a rule for the whole product, record it once, not once per l
 npx tolkbot learnings add --all-locales --note "Never imply residency status or legal advice"
 ```
 
-Every translation into every language reads it, languages added later included. `npx tolkbot project show` prints the tone each translation is told (`tone`: a `preset` and its `instructions`, the organization's while `inherited` is `true`). To change it, ask the user first, then run `npx tolkbot project update --tone formal --tone-instructions "<at most 150 characters>"`; `--org-tone` goes back to the organization's.
+Every translation into every language reads it, languages added later included. `npx tolkbot project show` prints the tone each translation is told (`tone`: a `preset` and its `instructions`, the organization's while `inherited` is `true`). To change it, ask the user first, then run `npx tolkbot project update --tone formal --tone-instructions "<at most 150 characters>"`; `--org-tone` goes back to the organization's. `tone.formality` is how translations address the reader (Sie or du), apart from the tone; `--formality formal|informal|auto` changes it.
 
 ### Glossary terms
 
