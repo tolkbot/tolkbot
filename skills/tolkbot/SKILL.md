@@ -153,7 +153,7 @@ The CLI runs with `npx tolkbot` and needs Node.js 22.22.0 or later. Nothing else
 
 **Login:** `validate` and `--help` need no login and no network. Every other command needs a token.
 
-- On the user's machine, `npx tolkbot auth login` signs in once, in a browser, and stores the token. Without a terminal it prints the URL and a verification code as plain lines. Pass both to the user and wait for them to finish signing in.
+- `npx tolkbot auth login` signs in once and stores the token, on the user's machine or a remote one. Without a terminal it opens no browser and prints a JSON line with `url` and `code`. Pass both to the user, who opens the URL in any browser, types the code and approves, and keep the command running: a second line, `"status":"authenticated"`, says it is done. The code lasts ten minutes; on `login_expired` or `login_cancelled`, run it again.
 - In CI or a sandbox, set `TOLKBOT_TOKEN` to the contents of `~/.tolkbot/token` from a machine where the user logged in. The token lasts 30 days and acts as the user, so keep it in a secret store.
 - `npx tolkbot auth whoami` shows who is logged in and when the token expires.
 
