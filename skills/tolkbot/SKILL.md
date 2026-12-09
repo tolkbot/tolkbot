@@ -122,6 +122,8 @@ npx tolkbot learnings add --all-locales --note "Never imply residency status or 
 
 Every translation into every language reads it, languages added later included. `npx tolkbot project show` prints the tone each translation is told (`tone`: a `preset` and its `instructions`, the organization's while `inherited` is `true`). To change it, ask the user first, then run `npx tolkbot project update --tone formal --tone-instructions "<at most 150 characters>"`; `--org-tone` goes back to the organization's. `tone.formality` is how translations address the reader (Sie or du), apart from the tone; `--formality formal|informal|auto` changes it.
 
+A new tone, formality or glossary term applies to translations made from then on; `translate` treats the ones in the files as up to date. To translate a language again with it, run `npx tolkbot translate --dst de --retranslate --dry-run` to see how many keys that sends, ask the user (it spends credits for every key), then run it without `--dry-run`. Keys a person locked are left alone.
+
 ### Glossary terms
 
 A glossary term tells every translation how to say a word, or to leave it as it is. The project has its own terms, and inherits the organization's, which every project of the organization uses: put a term several apps share there, with `--scope org`.
